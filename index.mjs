@@ -407,9 +407,35 @@ export function apply(ctx, config) {
     }
   }
 
+  /**
+   * The application's root context. `ctx.root` is only an unchecked plain
+   * property on fiber-less contexts; a loaded plugin must read it through the
+   * `cordis.root` symbol, which the context proxy always resolves.
+   */
+  const rootContext = () => {
+    let root
+    try {
+      root = ctx[Symbol.for('cordis.root')]
+    } catch (error) {
+      root = undefined
+    }
+    if (root) return root
+    try {
+      return ctx.root
+    } catch (error) {
+      return undefined
+    }
+  }
+
   /** Run `fn` once the loader settles (its entries are active by then). */
   const whenLoaderSettles = (fn) => {
-    const loader = ctx.root && ctx.root.loader
+    const root = rootContext()
+    let loader
+    try {
+      loader = root && root.loader
+    } catch (error) {
+      loader = undefined
+    }
     if (loader && typeof loader.await === 'function') {
       Promise.resolve(loader.await()).then(fn, () => {})
     } else {

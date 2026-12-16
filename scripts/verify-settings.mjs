@@ -313,7 +313,7 @@ function withForms(base, service) {
   const orig = base.get
   base.get = (svc) => (svc === 'settings' ? service : orig(svc))
   base.fiber = { id: 'plugin-fiber' }
-  base.root = { loader: { await: () => Promise.resolve() } }
+  base[Symbol.for('cordis.root')] = { loader: { await: () => Promise.resolve() } }
   return base
 }
 
